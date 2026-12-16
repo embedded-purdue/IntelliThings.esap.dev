@@ -64,11 +64,27 @@ function furniture(i){
  return '<svg aria-hidden="true" viewBox="0 0 32 20" shape-rendering="crispEdges">'+tiles[i].map(([x,y,w,h,c])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+colors[c]+'"/>').join('')+'</svg>'
 }
 function value(row,k){return k===4?(row[k]?'Occupied':'Empty'):row[k]+units[k]}
-function renderMap(){
+function roomColor(i){
  const k=+metric.value
  const bounds=[[18,22,26],[35,45,60],[550,750,1000],[4,7,10],[1,1,2]][k]
+ return ['#a6d7ff','#c4e6cc','#ffe5a9','#ff9874'][bounds.filter(b=>data[i][k]>=b).length]
+}
+const houseView=orbit(byId('model'),.42,drawHouse)
+byId('left').onclick=()=>houseView.turn(-1)
+byId('right').onclick=()=>houseView.turn(1)
+map.hidden=true
+byId('mode').onclick=()=>{
+ map.hidden=!map.hidden
+ byId('stage').hidden=!map.hidden
+ byId('mode').textContent=map.hidden?'2D view':'3D view'
+ houseView.paint()
+}
+byId('labels').innerHTML=rooms.map((name,i)=>'<button onclick="inspectRoom('+i+')"></button>').join('')
+function renderMap(){
+ const k=+metric.value
  map.innerHTML=rooms.map((name,i)=>{
- const row=data[i],color=['#a6d7ff','#c4e6cc','#ffe5a9','#ff9874'][bounds.filter(b=>row[k]>=b).length]
+ const row=data[i],color=roomColor(i)
+ byId('labels').children[i].innerHTML=(innerWidth<580?['Main','Bed 2','Bath','Office','Kitchen','Living','Wash','Garage'][i]:name)+'<span>'+value(row,k)+'</span>'
  return '<button style="background:'+color+'" onclick="inspectRoom('+i+')">'+name+furniture(i)+'<strong>'+value(row,k)+'</strong></button>'
  }).join('')
  document.querySelector('.legend').innerHTML=k===4?'Blue · Empty &nbsp; / &nbsp; Yellow · Occupied':(k?'Lower':'Cooler')+'<span></span>'+(k?'Higher':'Warmer')
@@ -76,6 +92,8 @@ function renderMap(){
 }
 function inspectRoom(i){
  selected=i
+ Array.from(byId('labels').children).forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
+ houseView.paint()
  Array.from(map.children).forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
  const row=data[i],p=presets[scenario.value]
  const readings=metrics.slice(0,4).map((name,k)=>[name,value(row,k)])

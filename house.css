@@ -42,3 +42,15 @@ details a{text-decoration:underline}
 footer{justify-content:space-between;margin-top:40px}
 @media(max-width:850px){.layout,#agent{flex-direction:column;align-items:stretch}#stats{grid-template-columns:1fr 1fr}#weather{margin:0}.wrap{padding:48px 0}}
 @media(max-width:580px){#map{grid-template-columns:1fr 1fr}#map svg{height:40px}#map button{gap:4px;padding:10px 0}#scenario{width:100%}.controls{gap:10px}#weather{font-size:12px}#metric{width:155px}footer{font-size:14px}}
+.stage{position:relative;background:linear-gradient(#baddfb,#ebf7fe);border-radius:18px;overflow:hidden;height:clamp(400px,39vw,510px);touch-action:pan-y}
+.stage canvas{inset:0;cursor:grab;image-rendering:auto}
+.stage canvas:active{cursor:grabbing}
+#labels button{position:absolute;transform:translate(-50%,-50%);background:#fffffff0;color:#142334;font:bold 12px Arial;gap:2px;padding:4px 7px;border-radius:6px;flex-direction:column;box-shadow:0 2px 4px #21334c33;white-space:nowrap}
+#labels [aria-pressed=true]{background:#142334;color:white}
+.orbit{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;font-size:13px;white-space:nowrap}
+.orbit button,#mode{background:#fff;border-radius:30px;padding:7px 12px;font-weight:bold}
+.orbit button{font-size:22px}
+#map[hidden],.stage[hidden]{display:none}
+#agent{margin-bottom:24px}
+#readout p,#inputs{overflow-wrap:anywhere}
+@media(max-width:600px){#labels button{font-size:10px;padding:3px}.stage{height:355px}#metric{max-width:42%}.controls b{font-size:18px}}

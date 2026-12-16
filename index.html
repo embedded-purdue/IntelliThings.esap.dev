@@ -27,7 +27,9 @@
 <div class="controls"><select id="scenario" aria-label="Demo scenario"></select><button class="pill" id="roll"><i></i> Press buzzer</button><button id="replay">↻ Replay</button><span id="weather"></span></div>
 <div id="stats"></div>
 <div class="layout">
-<div><div class="controls"><b>Room map</b><select id="metric" aria-label="Map reading"></select></div>
+<div><div class="controls"><b>Room map</b><button id="mode">2D view</button><select id="metric" aria-label="Map reading"></select></div>
+<div id="stage" class="stage"><canvas id="model" aria-label="Rotatable 3D house"></canvas><div id="labels"></div>
+<div class="orbit"><button id="left" aria-label="Rotate left">↶</button> Drag to rotate <button id="right" aria-label="Rotate right">↷</button></div></div>
 <div id="map"></div><div class="legend">Cooler <span></span> Warmer</div>
 </div>
 <aside id="readout" aria-live="polite"></aside>
@@ -54,5 +56,6 @@ panel.onclick=e=>{if(e.target===panel)panel.close()}
 </script>
 <script src="scene.js"></script>
 <script src="presets.js"></script>
+<script src="model.js"></script>
 <script src="house.js"></script>
 </html>
