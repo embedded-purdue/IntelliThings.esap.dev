@@ -1,12 +1,12 @@
 // Orthographic camera. World axes are x, depth and height.
-function camera(canvas,yaw,span,tilt=.64){
+function camera(canvas,yaw,span,tilt=.64,offset=0){
  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2)
  canvas.width=w*dpr;canvas.height=h*dpr
  const g=canvas.getContext('2d')
  g.scale(dpr,dpr)
  const c=Math.cos(yaw),s=Math.sin(yaw),scale=Math.min(w/span,(h-60)/(span*tilt+1))
  const depth=(x,y)=>x*s+y*c
- const project=([x,y,z])=>[w/2+scale*(x*c-y*s),h/2-10+scale*(depth(x,y)*tilt-z*Math.sqrt(1-tilt*tilt))]
+ const project=([x,y,z])=>[w/2+scale*(x*c-y*s),h/2-10+scale*(offset+depth(x,y)*tilt-z*Math.sqrt(1-tilt*tilt))]
  function poly(points,color,stroke){
   g.beginPath()
   points.forEach(point=>g.lineTo(...project(point)))
@@ -94,4 +94,36 @@ function drawHouse(angle){
   const label=byId('labels').children[i]
   label.style.left=u+'px';label.style.top=v+'px'
  }
+}
+
+function drawNode(angle){
+ const canvas=byId('node')
+ if(!canvas.clientWidth)return
+ const {box:b}=camera(canvas,angle,Math.max(11,canvas.clientWidth*12/(canvas.clientHeight-56)),.49,-.94)
+ const cream='#fff9df',ink='#273345',board='#168570',gold='#ffcf63',metal='#c8d2d7'
+ const gap=byId('explode').getAttribute('aria-pressed')==='true'?1.75:0
+ const pcb=-1.52-gap,top=pcb+.26+gap,display=top+1.18+gap
+ b(0,0,pcb-.55-gap,8,5.4,.52,cream)
+ for(const x of [-3.4,3.4])for(const y of [-2,2])b(x,y,pcb-.03-gap,.36,.36,.36,metal)
+ b(0,0,pcb,7.65,5,.26,board)
+ for(let i=-3;i<=3;i++)b(i,0,pcb+.26,.05,4.4,.012,gold)
+ b(-1.5,0,top,2.4,4,.23,ink)
+ b(-1.5,-.65,top+.23,1.6,1.91,.28,metal)
+ b(-1.5,1.82,top+.23,.95,.68,.3,metal)
+ for(let i=0;i<12;i++)for(const x of [-2.56,-.44])b(x,-1.78+i*.31,top+.23,.16,.15,.09,gold)
+ b(1.85,-.96,top,2.88,2,.88,'#386799')
+ for(let i=0;i<6;i++)b(1.85,-1.64+i*.26,top+.88,1.9,.12,.03,ink)
+ for(let i=0;i<3;i++){
+  b(.84+i*1.12,1.18,top,.96,1.24,.21,ink)
+  b(.84+i*1.12,1.18,top+.21,.61,.58,.22,i===1?gold:metal)
+ }
+ b(0,0,display,8,5.4,.44,cream)
+ b(0,0,display+.44,7.58,5,.11,ink)
+ b(0,0,display+.55,6.65,4.12,.05,'#214b63')
+ for(let i=0;i<3;i++){
+  b(-2.51+i*.71,-.61,display+.6,.51,1,.03,'#9affdc')
+  b(1.5,.96-i*.66,display+.6,2.46,.22,.03,i?'#91c5f6':gold)
+ }
+ b(-1.5,.89,display+.6,2.71,.24,.03,cream)
+ for(let i=0;i<12;i++)b(-3.3+i*.6,2.66,display+.25,.39,.15,.15,i<6?'#65efb5':gold)
 }

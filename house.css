@@ -54,3 +54,8 @@ footer{justify-content:space-between;margin-top:40px}
 #agent{margin-bottom:24px}
 #readout p,#inputs{overflow-wrap:anywhere}
 @media(max-width:600px){#labels button{font-size:10px;padding:3px}.stage{height:355px}#metric{max-width:42%}.controls b{font-size:18px}}
+#hardware{background:#fffaf0;border-radius:20px;padding:20px;margin:32px 0;align-items:center}
+#hardware>div{flex:1;width:100%}
+#hardware .stage{height:490px}
+#hardware .note{margin-bottom:0}
+@media(max-width:600px){#hardware{padding:12px}#hardware .stage{height:360px}}

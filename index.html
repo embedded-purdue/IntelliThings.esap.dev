@@ -41,6 +41,16 @@
 <section id="build"><div class="wrap">
 <small>02 / ENGINEERING</small><h2>From sensor to screen</h2>
 <p>Follow a warm bedroom reading through the IntelliThings stack.</p>
+<div id="hardware" class="layout">
+<div class="stage"><canvas id="node" aria-label="Illustrative sensor assembly"></canvas>
+<div class="orbit"><button id="spin" aria-label="Rotate sensor node">↷</button> Drag to rotate</div></div>
+<div><small>HARDWARE / ILLUSTRATION</small><h3>Inside a sensor node</h3>
+<p><b>Display and lighting</b><br>The 5″ DWIN screen shows local readings and the agent’s message. A WS2812B light bar provides color feedback.</p>
+<p><b>Processor and sensors</b><br>The ESP32-C6 collects readings from sensors including the SCD41 for CO₂ and the PMS5003 for airborne particles.</p>
+<p><b>Board and enclosure</b><br>A custom PCB connects the modules inside a 3D-printed case.</p>
+<button class="pill" id="explode" aria-pressed="true">Assemble node</button>
+<p class="note">Simplified layout. Component positions and dimensions are illustrative.</p></div>
+</div>
 <div id="steps"></div>
 <footer><a href="#top">↑ Back to the house</a><a href="https://github.com/embedded-purdue/IntelliThings">Repository ↗</a></footer>
 </div></section>

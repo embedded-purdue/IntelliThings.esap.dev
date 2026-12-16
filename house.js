@@ -120,3 +120,13 @@ byId('steps').innerHTML=[
  ['04　Show the result','Home Assistant handles device control. The agent publishes a home summary and short messages for the room displays. A five-inch DWIN screen can tell the occupant why the fan came on. The dashboard combines readings and messages with a Zircon floor plan.','Dashboard code','blob/main/ai/deployment/dashboard/intellithings-live.js'],
  ['05　Recreate it at the booth','A physical buzzer connected to an ESP32-C3 generates a different household scenario for each press. This lets visitors try the system without changing the air in the booth. Home Assistant records requests separately so the simulated readings stay intact. This page adapts all 75 scenarios from that library.','Scenario library','blob/main/demo/demo-master/demo/demo_home.json']
 ].map(([title,copy,label,path],i)=>'<details '+(i===0?'open':'')+'><summary>'+title+'</summary><p>'+copy+'</p><a href="'+repo+'/'+path+'">'+label+' ↗</a></details>').join('')
+
+const nodeView=orbit(byId('node'),.43,drawNode)
+byId('explode').onclick=e=>{
+ const button=e.currentTarget
+ const open=button.getAttribute('aria-pressed')!=='true'
+ button.setAttribute('aria-pressed',open)
+ button.textContent=open?'Assemble node':'Separate layers'
+ nodeView.paint()
+}
+byId('spin').onclick=()=>nodeView.turn(1)
