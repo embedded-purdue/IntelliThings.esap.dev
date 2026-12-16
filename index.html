@@ -23,8 +23,8 @@
 <div class="wrap">
 <small>01 / INTERACTIVE DEMO</small>
 <h2>Inside the house</h2>
-<p>Choose a scenario or press the buzzer to shuffle. Select a room to inspect its sensors.</p>
-<div class="controls"><select id="scenario" aria-label="Demo scenario"></select><button class="pill" id="roll"><i></i> Press buzzer</button><span id="weather"></span></div>
+<p>Choose from 75 scenarios or press the buzzer to shuffle. Select a room to inspect its sensors.</p>
+<div class="controls"><select id="scenario" aria-label="Demo scenario"></select><button class="pill" id="roll"><i></i> Press buzzer</button><button id="replay">↻ Replay</button><span id="weather"></span></div>
 <div id="stats"></div>
 <div class="layout">
 <div><div class="controls"><b>Room map</b><select id="metric" aria-label="Map reading"></select></div>
@@ -33,7 +33,7 @@
 <aside id="readout" aria-live="polite"></aside>
 </div>
 <div id="agent" aria-live="polite"></div>
-<p class="note">Offline simulation using project presets and sample readings. Agent responses are scripted. Requests leave observed states unchanged.</p>
+<details><summary>Scenario inputs</summary><p id="inputs"></p></details><p class="note">Offline simulation using project presets and sample readings. Agent responses are scripted. Requests leave observed states unchanged.</p>
 <a href="#build">See how it’s built ↓</a>
 </div></section>
 <section id="build"><div class="wrap">
@@ -53,5 +53,6 @@ panel.showModal()}
 panel.onclick=e=>{if(e.target===panel)panel.close()}
 </script>
 <script src="scene.js"></script>
+<script src="presets.js"></script>
 <script src="house.js"></script>
 </html>
