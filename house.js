@@ -11,7 +11,22 @@ scenario.value=42
 const actions={
  37:'Second bedroom window → Close',38:'Bedroom AC → Cool',39:'Living room blinds → 0%',
  42:'Office fan → On',44:'Living room window → Open',49:'Bathroom exhaust → On',
- 70:'Bedroom AC → Off',74:'Bedroom space heater → Off'
+ 64:'Kitchen oven → Off',65:'Laundry dryer → Off',69:'Kitchen oven → Off',
+ 70:'Living room AC → Off',71:'Kitchen oven → Off',74:'Bedroom AC → Off'
+}
+const explanations={
+ 37:'Both bedrooms have open windows. The second bedroom is colder at 8°C.',
+ 38:'The bedroom is occupied at 34°C and cooling is off.',
+ 39:'The blinds are fully open in an empty room at 36°C. Closing them reduces direct sunlight.',
+ 42:'Someone is working in the office at 35°C. The fan can circulate air without opening the window.',
+ 44:'The living room has the highest CO₂ reading at 3,900 ppm, ahead of the kitchen at 3,300 ppm.',
+ 49:'Humidity is elevated in three rooms. The bathroom peaks at 93% with the exhaust off.',
+ 64:'The oven is on while the house is empty.',
+ 65:'The dryer is running while the house is empty.',
+ 69:'Several devices are on in an empty house. This cycle prioritizes the oven.',
+ 70:'The living room is cooling with the window open while it is 34°C outside.',
+ 71:'The kitchen is empty with the oven running. Someone is still working in the office.',
+ 74:'The bedroom heater and cooling system are running at the same time.'
 }
 let data,selected,focusRoom,timer,phase=2
 function baseline(){
@@ -30,7 +45,7 @@ function loadPreset(animate=false){
  const base=baseline(),target=base.map((r,j)=>r.map((v,k)=>set[keys[j]+'.'+fields[k]]??v))
  function frame(t){
   phase=t<1?0:1
-  data=target.map((r,j)=>r.map((v,k)=>typeof v==='boolean'?v:Math.round(base[j][k]+(v-base[j][k])*t)))
+  data=target.map((r,j)=>r.map((v,k)=>typeof v==='boolean'?v:t===1?v:Math.round(base[j][k]+(v-base[j][k])*t)))
   byId('weather').textContent=[set['home.time'],set['outside.weather_condition'],set['outside.temperature_c']!=null?'Outside '+set['outside.temperature_c']+'°C':''].filter(Boolean).join(' · ')
   const peak=k=>Math.max(...data.map(row=>row[k]))
   byId('stats').innerHTML=[['Occupied rooms',data.filter(r=>r[4]).length+' / 8'],['Peak CO₂',peak(2)+' ppm'],['Peak PM2.5',peak(3)+' µg/m³'],['Open windows',data.filter(r=>r[5]).length]].map(([key,val])=>'<div>'+key+'<strong>'+val+'</strong></div>').join('')
@@ -39,8 +54,12 @@ function loadPreset(animate=false){
  function step(n){
   if(n<=10)frame(n/10)
   else {phase=2;inspectRoom(selected)}
-  const signal=Object.keys(set).find(k=>k.startsWith(keys[focusRoom]+'.')&&!k.endsWith('.presence'))||Object.keys(set).find(k=>!k.startsWith('home.time'))
-  const summary=signal?signal.replace('.',' · ').replaceAll('_',' ')+' = '+set[signal]:group
+  const observations=Object.entries(set)
+   .filter(([key])=>!['home.time','home.anyone_home'].includes(key))
+   .sort(([a],[b])=>Number(b.startsWith(keys[focusRoom]+'.'))-Number(a.startsWith(keys[focusRoom]+'.')))
+   .slice(0,3).map(([key,v])=>key.replace('.',' ').replaceAll('_',' ')+' · '+(typeof v==='boolean'?(v?'yes':'no'):v))
+  const summary=phase===0?'Updating room readings…':phase===1?'Comparing room and household conditions…':
+   explanations[i]||observations.join('<br>')||'No unusual activity in this snapshot.'
   byId('agent').innerHTML='<div><small>'+['01 / READING SENSORS','02 / CHECKING CONDITIONS','03 / EXAMPLE RESPONSE'][phase]+'</small><p>'+presets[i].name+'</p>'+summary+'</div><div><small>SIMULATED REQUEST</small><p><strong>'+(phase===2?(actions[i]|| (group==='normal'?'No change':'Review event · No device request')):'Pending…')+'</strong></p></div>'
   if(n<11)timer=setTimeout(()=>step(n+1),n===10?850:85)
  }
@@ -95,7 +114,7 @@ function inspectRoom(i){
  Array.from(byId('labels').children).forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
  houseView.paint()
  Array.from(map.children).forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
- const row=data[i],p=presets[scenario.value]
+ const row=data[i]
  const readings=metrics.slice(0,4).map((name,k)=>[name,value(row,k)])
  readings.push(['Window',i>5?'No sensor':row[5]?'Open':'Closed'],['VOC index',row[6]],['PM1.0',(row[3]*.65).toFixed(1)+' µg/m³'],['PM10',(row[3]*1.4).toFixed(1)+' µg/m³'])
  byId('readout').innerHTML='<small>OBSERVED / '+value(row,4).toUpperCase()+'</small><h3>'+rooms[i]+'</h3><dl>'+readings.map(([key,v])=>'<div><dt>'+key+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p>'+(phase===0?'Sampling…':facts(keys[i]+'.')||'Sample baseline')+'</p>'

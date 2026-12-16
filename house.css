@@ -59,3 +59,5 @@ footer{justify-content:space-between;margin-top:40px}
 #hardware .stage{height:490px}
 #hardware .note{margin-bottom:0}
 @media(max-width:600px){#hardware{padding:12px}#hardware .stage{height:360px}}
+#agent>div:first-child{max-width:62ch;line-height:1.45}
+#agent>div:last-child{min-width:180px}
