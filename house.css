@@ -67,4 +67,7 @@ footer{justify-content:space-between;margin-top:40px}
 #speed{padding:7px;background:#294453;color:white;border:0;font-size:14px}
 #clock{margin-left:auto;font:14px monospace;white-space:nowrap}
 #seek{width:100%;margin:12px 0 0;accent-color:#9fe5c3;cursor:pointer}
+.trend{background:#f1f7f5;padding:14px;border-radius:12px;font-size:14px}
+.trend svg{display:block;width:100%;margin:6px 0}
+.trend small{display:flex;justify-content:space-between;font-size:12px}
 @media(max-width:720px){.transport{flex-wrap:wrap;gap:10px}#status{order:5;width:100%}#player{padding:12px}#play{width:84px}#clock{font-size:12px}}

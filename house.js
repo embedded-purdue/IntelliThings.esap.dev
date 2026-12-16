@@ -59,6 +59,15 @@ function sample(j,k,t){
  if(t===10||t===0)return v
  return k===0||k===3?+v.toFixed(1):Math.round(v)
 }
+function trend(i){
+ const k=+metric.value
+ const points=Array.from({length:121},(_,n)=>+sample(i,k,n/4))
+ const lo=Math.min(...points),hi=Math.max(...points)
+ const y=v=>hi===lo?36:62-52*(v-lo)/(hi-lo)
+ const x=elapsed*10
+ const line=points.slice(0,Math.floor(elapsed*4)+1).map((v,n)=>n*2.5+','+y(v)).join(' ')+' '+x+','+y(+data[i][k])
+ return '<div class="trend"><b>'+metrics[k]+' · '+value(data[i],k)+'</b><svg viewBox="-4 0 308 74" aria-hidden="true"><path d="M0 10H300M0 36H300M0 62H300" stroke="#d5e3e3"/><path d="M120 3V70M150 3V70" stroke="#829aa6" stroke-dasharray="3 3"/><polygon points="0,72 '+line+' '+x+',72" fill="#bfeadc"/><polyline fill="none" stroke="#126858" stroke-width="3" points="'+line+'"/><circle cx="'+x+'" cy="'+y(+data[i][k])+'" r="4" fill="#14334a"/></svg><small>0s <span>12s · 15s</span> 30s</small></div>'
+}
 function loadPreset(animate=false){
  stop()
  const i=+scenario.value,{set,group}=presets[i]
@@ -173,7 +182,7 @@ function inspectRoom(i){
  const row=data[i]
  const readings=metrics.slice(0,4).map((name,k)=>[name,value(row,k)])
  readings.push(['Window',i>5?'No sensor':row[5]?'Open':'Closed'],['VOC index',row[6]],['PM1.0',(row[3]*.65).toFixed(1)+' µg/m³'],['PM10',(row[3]*1.4).toFixed(1)+' µg/m³'])
- byId('readout').innerHTML='<small>OBSERVED / '+value(row,4).toUpperCase()+'</small><h3>'+rooms[i]+'</h3><dl>'+readings.map(([key,v])=>'<div><dt>'+key+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p>'+(i===focusRoom&&device?'Simulated · '+device:phase<2?'Sampling room conditions…':'Monitoring room conditions')+'</p>'
+ byId('readout').innerHTML='<small>OBSERVED / '+value(row,4).toUpperCase()+'</small><h3>'+rooms[i]+'</h3><dl>'+readings.map(([key,v])=>'<div><dt>'+key+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p>'+(i===focusRoom&&device?'Simulated · '+device:phase<2?'Sampling room conditions…':'Monitoring room conditions')+'</p>'+trend(i)
 }
 function visit(i){
  scenario.value=[38,37,49,42,0,44,7,36][i]
