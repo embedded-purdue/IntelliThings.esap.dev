@@ -61,3 +61,10 @@ footer{justify-content:space-between;margin-top:40px}
 @media(max-width:600px){#hardware{padding:12px}#hardware .stage{height:360px}}
 #agent>div:first-child{max-width:62ch;line-height:1.45}
 #agent>div:last-child{min-width:180px}
+#player{background:#142a38;color:white;padding:14px 18px;border-radius:18px;scroll-margin-top:14px}
+.transport{display:flex;align-items:center;gap:18px;font-size:14px}
+#play{background:#b9f1d8;color:#102839;font-weight:bold;justify-content:center;border-radius:30px;padding:11px;width:98px}
+#speed{padding:7px;background:#294453;color:white;border:0;font-size:14px}
+#clock{margin-left:auto;font:14px monospace;white-space:nowrap}
+#seek{width:100%;margin:12px 0 0;accent-color:#9fe5c3;cursor:pointer}
+@media(max-width:720px){.transport{flex-wrap:wrap;gap:10px}#status{order:5;width:100%}#player{padding:12px}#play{width:84px}#clock{font-size:12px}}

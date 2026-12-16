@@ -24,7 +24,13 @@
 <small>01 / INTERACTIVE DEMO</small>
 <h2>Inside the house</h2>
 <p>Choose from 75 scenarios or press the buzzer to shuffle. Select a room to inspect its sensors.</p>
-<div class="controls"><select id="scenario" aria-label="Demo scenario"></select><button class="pill" id="roll"><i></i> Press buzzer</button><button id="replay">↻ Replay</button><span id="weather"></span></div>
+<div class="controls"><select id="scenario" aria-label="Demo scenario"></select><button class="pill" id="roll"><i></i> Press buzzer</button><span id="weather"></span></div>
+<div id="player">
+<div class="transport"><button id="play">▶ Play</button><button id="replay">↻ Replay</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+<strong id="status"></strong><output id="clock"></output></div>
+<input id="seek" aria-label="Simulation time in seconds" type="range" min="0" max="30" step=".1" value="0">
+</div>
 <div id="stats"></div>
 <div class="layout">
 <div><div class="controls"><b>Room map</b><button id="mode">2D view</button><select id="metric" aria-label="Map reading"></select></div>
@@ -32,10 +38,10 @@
 <div class="orbit"><button id="left" aria-label="Rotate left">↶</button> Drag to rotate <button id="right" aria-label="Rotate right">↷</button></div></div>
 <div id="map"></div><div class="legend">Cooler <span></span> Warmer</div>
 </div>
-<aside id="readout" aria-live="polite"></aside>
+<aside id="readout"></aside>
 </div>
 <div id="agent" aria-live="polite"></div>
-<details><summary>Scenario inputs</summary><p id="inputs"></p></details><p class="note">Offline simulation using project presets and sample readings. Agent responses are scripted. Requests leave observed states unchanged.</p>
+<details><summary>Scenario inputs</summary><p id="inputs"></p></details><p class="note">30-second offline simulation. Presets come from the project. Timing, responses and device effects are illustrative. No real devices are controlled.</p>
 <a href="#build">See how it’s built ↓</a>
 </div></section>
 <section id="build"><div class="wrap">

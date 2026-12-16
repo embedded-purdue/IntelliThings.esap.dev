@@ -18,7 +18,7 @@ const explanations={
  37:'Both bedrooms have open windows. The second bedroom is colder at 8°C.',
  38:'The bedroom is occupied at 34°C and cooling is off.',
  39:'The blinds are fully open in an empty room at 36°C. Closing them reduces direct sunlight.',
- 42:'Someone is working in the office at 35°C. The fan can circulate air without opening the window.',
+ 42:'The office reached 35°C while someone was working there.',
  44:'The living room has the highest CO₂ reading at 3,900 ppm, ahead of the kitchen at 3,300 ppm.',
  49:'Humidity is elevated in three rooms. The bathroom peaks at 93% with the exhaust off.',
  64:'The oven is on while the house is empty.',
@@ -28,45 +28,98 @@ const explanations={
  71:'The kitchen is empty with the oven running. Someone is still working in the office.',
  74:'The bedroom heater and cooling system are running at the same time.'
 }
-let data,selected,focusRoom,timer,phase=2
+let data,selected,focusRoom
 function baseline(){
  return rooms.map((name,k)=>[[22,21,23,22,24,23,21,20][k],[44,42,52,40,46,43,49,39][k],[620,540,660,720,810,690,520,490][k],[4,3,5,6,11,7,4,8][k],false,false,90+k*7])
 }
 function facts(prefix=''){
  return Object.entries(presets[scenario.value].set).filter(([key])=>key.startsWith(prefix)).map(([key,v])=>key.slice(prefix.length).replace('.',' · ').replaceAll('_',' ')+' — '+(typeof v==='boolean'?(v?'yes':'no'):v)).join('<br>')
 }
+// Derive every frame from the playhead so seeking and replay are reversible.
+const endTime=30
+const effects={
+ 37:[0,14],38:[0,24],39:[0,31],42:[0,26],44:[2,1050],49:[1,56]
+}
+let elapsed=0,playing=false,lastTick,animation,base,target,phase,device
+const play=byId('play'),seek=byId('seek'),speed=byId('speed')
+function sample(j,k,t){
+ const goal=target[j][k],start=base[j][k],id=+scenario.value
+ if(typeof goal==='boolean'){
+  if(k===5&&j===focusRoom&&t>=15&&(id===37||id===44))return id===44
+  return goal
+ }
+ let v=start+(goal-start)*Math.min(t/10,1)
+ if(j===focusRoom&&effects[id]?.[0]===k&&t>=15){
+  const progress=Math.min(1,(t-15)/14)
+  v=goal+(effects[id][1]-goal)*progress*progress*(3-2*progress)
+ }else if(t>10&&t<29){
+  // Small illustrative fluctuations around the preset reading.
+  v+=Math.sin((t-10)*.85+j)*Math.sin(Math.PI*(t-10)/19)*[.25,.6,12,.35,0,0,3][k]
+ }
+ if(t===10||t===0)return v
+ return k===0||k===3?+v.toFixed(1):Math.round(v)
+}
 function loadPreset(animate=false){
- clearTimeout(timer)
+ stop()
  const i=+scenario.value,{set,group}=presets[i]
- focusRoom=({37:1,38:0,39:5,42:3,44:5,49:2,74:0})[i]??
- Math.max(0,Object.keys(set).map(k=>keys.indexOf(k.split('.')[0])).find(n=>n>=0)??0)
+ const firstRoom=Object.keys(set).map(k=>keys.indexOf(k.split('.')[0])).find(n=>n>=0)
+ focusRoom=({37:1,38:0,39:5,42:3,44:5,49:2,64:4,65:6,69:4,70:5,71:4,74:0})[i]??firstRoom??0
  selected=focusRoom
  metric.value=group==='fire'?3:i===49?1:set[keys[selected]+'.co2_ppm']?2:group==='security'?4:0
- const base=baseline(),target=base.map((r,j)=>r.map((v,k)=>set[keys[j]+'.'+fields[k]]??v))
- function frame(t){
-  phase=t<1?0:1
-  data=target.map((r,j)=>r.map((v,k)=>typeof v==='boolean'?v:t===1?v:Math.round(base[j][k]+(v-base[j][k])*t)))
-  byId('weather').textContent=[set['home.time'],set['outside.weather_condition'],set['outside.temperature_c']!=null?'Outside '+set['outside.temperature_c']+'°C':''].filter(Boolean).join(' · ')
-  const peak=k=>Math.max(...data.map(row=>row[k]))
-  byId('stats').innerHTML=[['Occupied rooms',data.filter(r=>r[4]).length+' / 8'],['Peak CO₂',peak(2)+' ppm'],['Peak PM2.5',peak(3)+' µg/m³'],['Open windows',data.filter(r=>r[5]).length]].map(([key,val])=>'<div>'+key+'<strong>'+val+'</strong></div>').join('')
-  renderMap()
- }
- function step(n){
-  if(n<=10)frame(n/10)
-  else {phase=2;inspectRoom(selected)}
-  const observations=Object.entries(set)
-   .filter(([key])=>!['home.time','home.anyone_home'].includes(key))
-   .sort(([a],[b])=>Number(b.startsWith(keys[focusRoom]+'.'))-Number(a.startsWith(keys[focusRoom]+'.')))
-   .slice(0,3).map(([key,v])=>key.replace('.',' ').replaceAll('_',' ')+' · '+(typeof v==='boolean'?(v?'yes':'no'):v))
-  const summary=phase===0?'Updating room readings…':phase===1?'Comparing room and household conditions…':
-   explanations[i]||observations.join('<br>')||'No unusual activity in this snapshot.'
-  byId('agent').innerHTML='<div><small>'+['01 / READING SENSORS','02 / CHECKING CONDITIONS','03 / EXAMPLE RESPONSE'][phase]+'</small><p>'+presets[i].name+'</p>'+summary+'</div><div><small>SIMULATED REQUEST</small><p><strong>'+(phase===2?(actions[i]|| (group==='normal'?'No change':'Review event · No device request')):'Pending…')+'</strong></p></div>'
-  if(n<11)timer=setTimeout(()=>step(n+1),n===10?850:85)
- }
+ base=baseline()
+ base[3][0]=24
+ target=base.map((r,j)=>r.map((v,k)=>set[keys[j]+'.'+fields[k]]??v))
+ byId('weather').textContent=[set['home.time'],set['outside.weather_condition'],set['outside.temperature_c']!=null?'Outside '+set['outside.temperature_c']+'°C':''].filter(Boolean).join(' · ')
  byId('inputs').innerHTML=facts()
- if(animate===true&&!matchMedia('(prefers-reduced-motion: reduce)').matches)step(0)
- else {frame(1);step(11)}
+ frame(0)
+ if(animate)start()
 }
+function frame(t){
+ elapsed=Math.min(endTime,Math.max(0,t))
+ const i=+scenario.value,action=actions[i],{group,name}=presets[i]
+ phase=elapsed<10?0:elapsed<12?1:elapsed<15?2:elapsed<30?3:4
+ device=action&&phase>=3?action.replace(' → ',' · '):''
+ data=target.map((r,j)=>r.map((_,k)=>sample(j,k,elapsed)))
+ const peak=k=>Math.max(...data.map(row=>row[k]))
+ byId('stats').innerHTML=[['Occupied rooms',data.filter(r=>r[4]).length+' / 8'],['Peak CO₂',peak(2)+' ppm'],['Peak PM2.5',peak(3)+' µg/m³'],['Open windows',data.filter(r=>r[5]).length]].map(([key,val])=>'<div>'+key+'<strong>'+val+'</strong></div>').join('')
+ seek.value=elapsed
+ byId('clock').textContent=elapsed.toFixed(1)+' / 30s'
+ const decision=action|| (group==='normal'?'No change':'Review event · No device request')
+ const stage=['Sampling rooms','Evaluating conditions',action?'Request sent':'Assessment ready',action?'Device updated':'Monitoring','Complete'][phase]
+ byId('status').textContent=stage+(phase>=2&&action?' · '+action:' · '+rooms[focusRoom]+' '+value(data[focusRoom],+metric.value))
+ const summary=phase===0?'Building a snapshot of the house.':phase===1?'Comparing sensor readings and occupancy.':
+  explanations[i]|| (group==='normal'?'Conditions are consistent with this household routine.':'This event is flagged for review. The simulation continues monitoring without intervening.')
+ const note=phase>=3&&i===42?' The fan circulates air. Separate cooling brings the temperature down.':''
+ const content='<div><small>HOME AI / '+stage.toUpperCase()+'</small><p>'+name+'</p>'+summary+note+'</div><div><small>'+(device?'SIMULATED DEVICE':'REQUEST')+'</small><p><strong>'+(device||(phase>=2?decision:'Pending…'))+'</strong></p></div>'
+ if(byId('agent').innerHTML!==content)byId('agent').innerHTML=content
+ renderMap()
+}
+function stop(){
+ playing=false
+ cancelAnimationFrame(animation)
+ play.textContent=elapsed===endTime?'↻ Play':'▶ Play'
+}
+function tick(now){
+ if(!playing)return
+ if(now-lastTick>=65){
+  frame(elapsed+(now-lastTick)*Number(speed.value)/1000)
+  lastTick=now
+ }
+ if(elapsed>=endTime)stop()
+ else animation=requestAnimationFrame(tick)
+}
+function start(){
+ if(playing)return
+ if(elapsed>=endTime)frame(0)
+ playing=true
+ play.textContent='Ⅱ Pause'
+ lastTick=performance.now()
+ animation=requestAnimationFrame(tick)
+}
+play.onclick=()=>playing?stop():start()
+seek.oninput=()=>{frame(+seek.value);stop()}
+byId('replay').onclick=()=>{stop();frame(0);start()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 // Pixel furniture in a 32 × 20 tile.
 function furniture(i){
  const colors=['#493747','#fff7db','#ae6642','#679bb5','#eb7651','#508658','#ffd064']
@@ -96,16 +149,19 @@ byId('mode').onclick=()=>{
  map.hidden=!map.hidden
  byId('stage').hidden=!map.hidden
  byId('mode').textContent=map.hidden?'2D view':'3D view'
- houseView.paint()
+ renderMap()
 }
 byId('labels').innerHTML=rooms.map((name,i)=>'<button onclick="inspectRoom('+i+')"></button>').join('')
 function renderMap(){
  const k=+metric.value
- map.innerHTML=rooms.map((name,i)=>{
- const row=data[i],color=roomColor(i)
+ rooms.forEach((name,i)=>{
+ const row=data[i]
  byId('labels').children[i].innerHTML=(innerWidth<580?['Main','Bed 2','Bath','Office','Kitchen','Living','Wash','Garage'][i]:name)+'<span>'+value(row,k)+'</span>'
- return '<button style="background:'+color+'" onclick="inspectRoom('+i+')">'+name+furniture(i)+'<strong>'+value(row,k)+'</strong></button>'
- }).join('')
+ })
+ if(!map.hidden){
+  if(!map.children.length)map.innerHTML=rooms.map((name,i)=>'<button onclick="inspectRoom('+i+')">'+name+furniture(i)+'<strong></strong></button>').join('')
+  Array.from(map.children).forEach((button,i)=>{button.style.background=roomColor(i);button.querySelector('strong').textContent=value(data[i],k)})
+ }
  document.querySelector('.legend').innerHTML=k===4?'Blue · Empty &nbsp; / &nbsp; Yellow · Occupied':(k?'Lower':'Cooler')+'<span></span>'+(k?'Higher':'Warmer')
  inspectRoom(selected)
 }
@@ -117,21 +173,28 @@ function inspectRoom(i){
  const row=data[i]
  const readings=metrics.slice(0,4).map((name,k)=>[name,value(row,k)])
  readings.push(['Window',i>5?'No sensor':row[5]?'Open':'Closed'],['VOC index',row[6]],['PM1.0',(row[3]*.65).toFixed(1)+' µg/m³'],['PM10',(row[3]*1.4).toFixed(1)+' µg/m³'])
- byId('readout').innerHTML='<small>OBSERVED / '+value(row,4).toUpperCase()+'</small><h3>'+rooms[i]+'</h3><dl>'+readings.map(([key,v])=>'<div><dt>'+key+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p>'+(phase===0?'Sampling…':facts(keys[i]+'.')||'Sample baseline')+'</p>'
+ byId('readout').innerHTML='<small>OBSERVED / '+value(row,4).toUpperCase()+'</small><h3>'+rooms[i]+'</h3><dl>'+readings.map(([key,v])=>'<div><dt>'+key+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p>'+(i===focusRoom&&device?'Simulated · '+device:phase<2?'Sampling room conditions…':'Monitoring room conditions')+'</p>'
 }
 function visit(i){
  scenario.value=[38,37,49,42,0,44,7,36][i]
- loadPreset()
+ loadPreset(true)
  inspectRoom(i)
- document.querySelector('.layout').scrollIntoView({block:'center'})
+ byId('player').scrollIntoView({block:'start'})
 }
-scenario.onchange=byId("replay").onclick=()=>loadPreset(true)
+scenario.onchange=()=>loadPreset(true)
 metric.onchange=renderMap
 byId('roll').onclick=()=>{
  scenario.selectedIndex=(scenario.selectedIndex+1+Math.floor(Math.random()*(presets.length-1)))%presets.length
  loadPreset(true)
 }
 loadPreset()
+const entrance=new IntersectionObserver(entries=>{
+ if(entries.some(e=>e.isIntersecting)){
+  entrance.disconnect()
+  if(!playing&&elapsed===0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)start()
+ }
+})
+entrance.observe(byId('player'))
 byId('steps').innerHTML=[
  ['01　Sense the room','Each of the three custom circuit boards carries an ESP32-C6. The SHT41 measures temperature and humidity. An LD2410C radar detects presence without recording audio or video. Together they tell the system that the bedroom is warm and occupied.','Hardware and schematics','tree/main/hardware'],
  ['02　Send the readings','The microcontroller runs bare-metal Rust with Embassy. It reads the SHT41 over I²C and checks a digital pin for presence. It publishes readings over Wi-Fi using MQTT. Mosquitto routes those messages to Home Assistant.','Rust firmware','tree/main/software/firmware'],
